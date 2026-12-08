@@ -2,7 +2,7 @@
 
 Reusable, evidence-driven operational processes for Shards Inc, Shards Labs and Shards Foundation.
 
-**Status: experimental, manually executed workflow specifications.** This repository does not contain an autonomous runner, scheduler, installed integrations, or verified production playbook executions.
+**Status: experimental, manually executed workflow specifications.** This repository does not contain a playbook runner, playbook scheduler, installed playbook integrations, or verified production playbook executions. Existing repository automation is limited to standard GitHub workflows, including scheduled stale-issue management, and Markdown CI.
 
 ## Purpose and boundaries
 

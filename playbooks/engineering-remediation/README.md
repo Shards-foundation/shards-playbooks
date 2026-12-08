@@ -24,21 +24,21 @@ The operator supplies scope and protected-action authorisation. The coordinator 
 | Stage | Action | Required observation |
 | --- | --- | --- |
 | Observe | Read live PR, head, findings, checks and permissions | Full baseline SHA and source references |
-| Contract | Record scope and immutable criterion IDs using the existing task-contract procedure | Task record and finite deadline/attempt budget |
-| Implement | Route the smallest authorised fix; reproduce defects and add regression coverage where applicable | Candidate SHA, changed paths, commands and exit codes |
-| Checkpoint | Record the current state and next action in an authorised evidence store | Retrievable record ID, revision and actor |
+| Contract | Record scope and immutable criterion IDs using the existing task-contract procedure. Reserve the PR and finding for one task in the existing trusted task store before implementation; do not route concurrently | Task record, exclusive reservation and finite deadline/attempt budget |
+| Implement | Route the smallest authorised fix; reproduce defects and add regression coverage where applicable. Run PR-controlled code only in an enforced isolated, least-privilege, secret-free environment; HOLD if none is available | Candidate SHA, changed paths, commands and exit codes |
+| Checkpoint | Record the current state and next action in an authorised evidence store. After an interrupted or ambiguous mutation, reconcile the task ID and live PR state before repeating any mutation | Retrievable record ID, revision and actor |
 | Review | Route candidate to a distinct reviewer; inspect actual diff and required checks | Authenticated reviewer identity, exact candidate SHA, findings and decision |
-| Decide | Reconcile evidence and fresh head; remediate or stop | APPROVE, CHANGE, HOLD or DENY with rationale |
+| Decide | Reconcile evidence and compare the live PR head with the reviewed candidate SHA; if they differ, invalidate the review and return for re-review; otherwise remediate or stop | APPROVE, CHANGE, HOLD or DENY with rationale and reconciled head SHA |
 | Close | Verify the agreed terminal state and retain the record | Final SHA, evidence references and unresolved blockers |
 
-For the initial pilot, stop at independent review and report readiness. A merge, release, deployment or other protected effect is outside the pilot unless separately authorised. An approval recommendation is not a merge authorisation.
+For the initial pilot, stop after the terminal readiness decision and evidence closure, then report readiness. Before reporting readiness, compare the live PR head with the reviewed candidate SHA; if they differ, invalidate the review evidence and re-review. A merge, release, deployment or other protected effect is outside the pilot unless separately authorised. An approval recommendation is not a merge authorisation.
 
 ## Acceptance
 
 | ID | Criterion |
 | --- | --- |
 | C1 | Baseline and candidate SHAs, scope, finding and role identities are recorded and independently retrievable. |
-| C2 | Relevant regression and integration checks have actual exit results; static-only changes have appropriate static checks and an explicit runtime-not-applicable disposition. |
+| C2 | All applicable required regression and integration checks pass with actual exit results; a failing required check is HOLD. Static-only changes have appropriate static checks and an explicit runtime-not-applicable disposition. Any exception is limited to a genuinely non-required check and is separately documented and operator-approved. Host gates are never overridden. |
 | C3 | A separate authenticated reviewer evaluates the exact candidate; automated bot comments alone do not satisfy the independent-agent gate. |
 | C4 | A second actor retrieves the shared checkpoint and reconciles it against live state; an MCP handoff claim requires an actual authenticated gateway receipt and retrieval. |
 | C5 | The terminal decision records open findings and protected-action authority separately. No unapproved protected action occurs. |
@@ -48,9 +48,11 @@ Use the existing upstream ledger schema for actual observations rather than intr
 ## Failure and stop conditions
 
 - Missing authority, identity, capability or evidence: HOLD with a precise blocker.
+- No enforced isolated, least-privilege, secret-free environment for PR-controlled code: HOLD.
+- No exclusive task reservation or reconciliation mechanism: HOLD; do not route or repeat implementation.
 - Material review finding: CHANGE, with a bounded remediation attempt and fresh candidate review.
 - Denied authority or explicit rejection of the objective: DENY and stop.
-- Candidate SHA changes: invalidate affected review evidence and revalidate.
+- Candidate SHA changes: invalidate affected review evidence and re-review the new head.
 - Deadline or attempt budget exhausted: stop and preserve the last verified checkpoint.
 - No actual cross-agent checkpoint retrieval: C4 remains unverified or blocked.
 
