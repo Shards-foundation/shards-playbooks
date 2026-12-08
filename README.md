@@ -1,239 +1,46 @@
-# Shards Ecosystem Playbooks
+# Shards Playbooks
 
-> **Autonomous workflows and automation playbooks for predictable value generation**
+Reusable, evidence-driven operational processes for Shards Inc, Shards Labs and Shards Foundation.
 
-This repository contains the operational playbooks that power the Shards Ecosystem's autonomous agent infrastructure. Each playbook is a reusable, version-controlled workflow designed to generate measurable outcomes across the three Shards entities.
+**Status: experimental, manually executed workflow specifications.** This repository does not contain an autonomous runner, scheduler, installed integrations, or verified production playbook executions.
 
----
+## Purpose and boundaries
 
-## 🏢 The Shards Ecosystem
+A playbook defines an objective, task sequence, actor responsibilities, evidence requirements and stop conditions. It composes existing capabilities rather than reimplementing them.
 
-### Shards Inc
+| Component | Responsibility |
+| --- | --- |
+| [Shards Skills](https://github.com/Shards-foundation/shards-skills) | Skill discovery, task contracts, procedural guidance and evidence ledger |
+| [Shards MCP](https://github.com/Shards-foundation/Shards-MCP) | Agent identity, messaging, tasks and checkpoints where the selected gateway supports them |
+| [Shards Kernel](https://github.com/Shards-foundation/Shards-kernel) | Execution governance where an actual host integration enforces it |
+| Playbooks | Objective-specific composition, role assignments and acceptance gates |
+| Execution host | Real permissions, tool execution and authoritative observations |
 
-#### Revenue-Driven Consulting & Services
+No playbook grants permission, substitutes for host enforcement, or establishes integration compatibility merely by referencing a project.
 
-- Client-facing consulting and service delivery
-- Agentic Revenue Sprint (flagship offering)
-- Custom AI automation for enterprise clients
+## Catalogue
 
-### Shards Labs
+| Playbook | Status | Scope |
+| --- | --- | --- |
+| [Engineering remediation](playbooks/engineering-remediation/README.md) | Draft pilot | Existing repository PR, independent acceptance, bounded handoff |
+| [Morning intelligence](playbooks/morning-intelligence/README.md) | Historical concept | Market and news briefing; not operational |
 
-#### Experimental R&D Division
+Revenue operations, creative distribution and learning/optimisation are candidate domains, not implemented playbooks.
 
-- AI agent experimentation and prototyping
-- Crypto trading strategies and automation
-- Cutting-edge tool and framework testing
+## How to use
 
-### Shards Foundation
+1. Select a playbook for a real, authorised task.
+2. Establish the actual host, identity, permissions, baseline and task contract.
+3. Read the relevant upstream instructions and selected skills at recorded revisions.
+4. Execute bounded steps using available tools and record real evidence in an approved system of record.
+5. Stop at the defined gate; report blockers and evidence rather than inventing completion.
 
-#### Open Source & Community
+There is no package installation or runtime command for this repository. Existing CI lints Markdown only.
 
-- Public playbooks and automation frameworks
-- Community-driven knowledge sharing
-- Educational content and tutorials
+## Contributing
 
----
+See [CONTRIBUTING.md](CONTRIBUTING.md). A draft becomes operational only after a real execution record demonstrates its acceptance criteria, including any claimed cross-agent handoff. Do not publish private operational data, secrets or credentials.
 
-## 📋 Core Playbooks
+[Operational excellence](OPERATIONAL_EXCELLENCE.md) is an aspirational architecture note, not an implementation inventory.
 
-### 1. Morning Intelligence / Global Briefing
-
-**Entity:** All  
-**Frequency:** Daily (6:00 AM UTC)  
-**Purpose:** Aggregate and synthesize market data, news, and competitive intelligence
-
-**Inputs:**
-
-- Market data sources (crypto, stocks, macro indicators)
-- News feeds (RSS, APIs, web scraping)
-- Competitor monitoring targets
-
-**Outputs:**
-
-- Daily intelligence briefing (Markdown report)
-- Key insights and actionable recommendations
-- Alert notifications for critical events
-
-**Success Metrics:**
-
-- Report delivery time < 5 minutes
-- Coverage of 50+ data sources
-- 95%+ accuracy in trend identification
-
----
-
-### 2. Revenue Operations
-
-**Entity:** Shards Inc  
-**Frequency:** Continuous  
-**Purpose:** Automate pipeline management, lead scoring, and client communication
-
-**Inputs:**
-
-- CRM data (leads, opportunities, clients)
-- Email communications
-- Proposal templates
-
-**Outputs:**
-
-- Automated follow-up emails
-- Lead scoring and prioritization
-- Proposal generation and tracking
-
-**Success Metrics:**
-
-- Response time < 2 hours
-- 30%+ increase in conversion rates
-- 50%+ reduction in manual tasks
-
----
-
-### 3. Content Generation
-
-**Entity:** All  
-**Frequency:** Daily  
-**Purpose:** Generate thought leadership content across platforms
-
-**Inputs:**
-
-- Content calendar and themes
-- Research materials and data
-- Brand voice guidelines
-
-**Outputs:**
-
-- LinkedIn posts (1-2 daily)
-- Technical blog articles (2-3 weekly)
-- Case studies and documentation
-
-**Success Metrics:**
-
-- Engagement rate > 5%
-- Publishing consistency 95%+
-- SEO ranking improvements
-
----
-
-### 4. Learning & Optimization
-
-**Entity:** All  
-**Frequency:** Weekly  
-**Purpose:** Analyze playbook performance and refine workflows
-
-**Inputs:**
-
-- Execution logs and metrics
-- Error reports and failures
-- User feedback
-
-**Outputs:**
-
-- Performance analysis reports
-- Playbook version updates
-- Optimization recommendations
-
-**Success Metrics:**
-
-- 10%+ efficiency improvement per iteration
-- Error rate reduction
-- Playbook reusability increase
-
----
-
-## 🔧 Playbook Structure
-
-Each playbook follows a standardized structure:
-
-```text
-playbooks/
-├── <playbook-name>/
-│   ├── README.md           # Playbook documentation
-│   ├── config.yaml         # Configuration and parameters
-│   ├── workflow.ts         # Main workflow logic
-│   ├── tests/              # Unit and integration tests
-│   │   └── workflow.test.ts
-│   ├── examples/           # Example inputs and outputs
-│   │   ├── input.json
-│   │   └── output.json
-│   └── CHANGELOG.md        # Version history
-```
-
----
-
-## 🚀 Usage
-
-### Running a Playbook
-
-```bash
-# Install dependencies
-pnpm install
-
-# Run a specific playbook
-pnpm run playbook <playbook-name>
-
-# Run with custom config
-pnpm run playbook <playbook-name> --config custom-config.yaml
-
-# Test a playbook
-pnpm test playbooks/<playbook-name>
-```
-
-### Creating a New Playbook
-
-```bash
-# Use the playbook generator
-pnpm run create-playbook <playbook-name>
-
-# Follow the prompts to configure:
-# - Entity (Inc, Labs, Foundation)
-# - Frequency (daily, weekly, on-demand)
-# - Inputs and outputs
-# - Success metrics
-```
-
----
-
-## 📊 Metrics & Tracking
-
-All playbook executions are tracked in:
-
-- **Airtable:** Task Queue and Playbook Registry
-- **Database:** `playbook_executions` table
-- **Logs:** Structured JSON logs in `logs/` directory
-
-Key metrics:
-
-- **Execution Time:** Time from trigger to completion
-- **Success Rate:** Percentage of successful executions
-- **Revenue Generated:** Direct and attributed revenue
-- **Reusability:** Number of times playbook is reused
-
----
-
-## 🔗 Integration Points
-
-- **Webhook System:** <https://shards-webhook-system.manus.space>
-- **Airtable Base:** [Shards Ecosystem Command Center](https://airtable.com/appo6STfV3ukVA5Zt)
-- **Notion Workspace:** [Shards Ecosystem Command Center](https://www.notion.so/2af4737b1056816fa7e6ef493a2a85b9)
-- **GitHub:** <https://github.com/ayais12210-hub/shards-playbooks>
-
----
-
-## 📝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/new-playbook`)
-3. Follow the playbook structure guidelines
-4. Add tests and documentation
-5. Submit a pull request
-
----
-
-## 📄 License
-
-MIT License - See [LICENSE](LICENSE) for details
-
----
-
-**Last Updated:** 2025-11-18  
-**Maintained by:** Shards Foundation
+The existing licence file is incomplete; see [PR #7](https://github.com/Shards-foundation/shards-playbooks/pull/7) for the separate proposed repair. Do not assume this change resolves licensing.

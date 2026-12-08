@@ -1,9 +1,10 @@
-# Contributing to shards-playbooks
+# Contributing to Shards Playbooks
 
-We love your input! We want to make contributing to this project as easy and transparent as possible.
+1. Branch from `master` and scope the change to one identifiable objective.
+2. Check the existing Shards Skills procedures before adding new workflow guidance.
+3. Document inputs, roles, authority, acceptance criteria, evidence and stop conditions.
+4. Distinguish draft specifications from observed executions.
+5. Verify changed paths, links, examples and Markdown CI; add relevant tests if introducing executable behaviour.
+6. Submit a reviewable pull request. A passing lint check is not proof of runtime execution.
 
-## 🚀 Pull Requests
-
-1. Fork the repo and create your branch from `main`.
-2. If you've added code that should be tested, add tests.
-3. Ensure the test suite passes.
+Do not publish credentials, private customer information or internal operational records. Independent review and any required human authorisation remain separate gates.
