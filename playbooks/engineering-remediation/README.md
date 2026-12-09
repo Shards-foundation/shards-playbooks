@@ -1,6 +1,7 @@
 # Engineering remediation and independent acceptance
 
-Version: 0.1.0  
+Version: 0.1.0
+
 Status: draft pilot (manual, no verified cross-agent execution).
 
 ## Objective
@@ -24,36 +25,66 @@ The operator supplies scope and any authorisation for a distinct subsequent prot
 | Stage | Action | Required observation |
 | --- | --- | --- |
 | Observe | Read live PR, head, findings, checks and permissions | Full baseline SHA and source references |
-| Contract | Record scope, immutable criterion IDs and the required-check set from host-enforced policy plus the original operator-approved task contract using the existing task-contract procedure; no implementer reclassification. Reserve the PR and finding for one task in the existing trusted task store; retain or renew the reservation through implementation and remediation and record its validity or expiry evidence; HOLD if it is lost. Do not route concurrently | Task record, required-check set, exclusive reservation with validity evidence and finite deadline/attempt budget |
-| Implement | Verify the exclusive reservation immediately before every mutation, including remediation and retry; HOLD if it is unverified. Route the smallest authorised fix; reproduce defects and add regression coverage where applicable. Run PR-controlled code only in an enforced isolated, least-privilege, secret-free environment; HOLD if none is available | Candidate SHA, changed paths, commands and per-check exit codes |
+| Contract | Record scope, immutable criterion IDs and the original operator-approved task contract using the existing task-contract procedure; record the C2 mandatory check set R derived under the C2 rule, with no implementer reclassification. Reserve the PR and finding for one task in the existing trusted task store; retain or renew the reservation through implementation and remediation and record its validity or expiry evidence; HOLD if it is lost. Do not route concurrently | Task record, C2 mandatory check set R, exclusive reservation with validity evidence and finite deadline/attempt budget |
+| Implement | Verify the exclusive reservation immediately before every mutation, including remediation and retry; HOLD if it is unverified. Route the smallest authorised fix and produce the evidence required by C2 on the candidate SHA. Run PR-controlled code only in an enforced isolated, least-privilege, secret-free environment; HOLD if none is available | Candidate SHA, changed paths, commands and C2 evidence |
 | Checkpoint | Record the current state and next action in an authorised evidence store. After an interrupted or ambiguous mutation, reconcile the task ID and live PR state and re-verify the reservation before repeating any mutation | Retrievable record ID, revision and actor |
-| Review | Route candidate to a distinct reviewer; inspect actual diff and required checks bound to the exact candidate SHA | Authenticated reviewer identity, exact candidate SHA, required-check results, findings and decision |
-| Decide | Reconcile evidence and compare the live PR head with the reviewed candidate SHA. If they differ, invalidate the review and required-check evidence, re-run affected required checks on the new head, and re-review before approval; otherwise remediate or stop | APPROVE, CHANGE, HOLD or DENY with rationale and reconciled head SHA |
-| Close | Verify the agreed terminal state and retain the record | Final SHA, evidence references and unresolved blockers |
+| Review | Route candidate to a distinct reviewer; inspect the actual diff and confirm C2 evidence on the exact candidate SHA | Authenticated reviewer identity, exact candidate SHA, C2 evidence, findings and decision |
+| Decide | Reconcile evidence and C2 status against the live PR head. If the live head differs from the reviewed candidate SHA, invalidate prior acceptance, review and old-SHA check evidence; require complete C2 evidence on the new head and fresh independent review before approval. Otherwise remediate or stop | APPROVE, CHANGE, HOLD or DENY with rationale, C2 status and reconciled head SHA |
+| Close | Verify the agreed terminal state and C2 closure; retain the record | Final SHA, C2 evidence references and unresolved blockers |
 
-For the initial pilot, stop after the recorded terminal readiness decision and evidence closure, then report readiness. Before reporting readiness, compare the live PR head with the reviewed candidate SHA; if they differ, invalidate the review and required-check evidence, re-run affected required checks on the new head, and re-review. Every merge, release, deployment or other protected effect is outside the pilot, even if separately authorised; any such authorisation applies only to a distinct subsequent operation, not to this pilot. An approval recommendation is not a merge authorisation.
+For the initial pilot, stop after the recorded terminal readiness decision and evidence closure, then report readiness. Before reporting readiness, compare the live PR head with the reviewed candidate SHA. If they differ, invalidate prior acceptance, review and old-SHA check evidence; require complete C2 evidence on the new head and fresh independent review. Every merge, release, deployment or other protected effect is outside the pilot, even if separately authorised; any such authorisation applies only to a distinct subsequent operation, not to this pilot. An approval recommendation is not a merge authorisation.
 
 ## Acceptance
 
 | ID | Criterion |
 | --- | --- |
 | C1 | Baseline and candidate SHAs, scope, finding and role identities are recorded and independently retrievable. |
-| C2 | The required-check set recorded in the task contract comes from host-enforced policy plus the original operator-approved task contract; host-enforced policy is authoritative and the implementer cannot add, remove or reclassify a required check. Every required check, including static checks, is recorded against and passes for the reviewed candidate SHA with actual exit results; a failing required check is HOLD. Static-only changes have appropriate static checks and an explicit runtime-not-applicable disposition. After any head change, affected required checks are re-run on the new head before approval. Only a check that host-enforced policy does not require may be excepted, and only with operator approval and recorded rationale. Host gates are never overridden. |
+| C2 | Satisfies the mandatory check rule defined in [C2 mandatory check rule](#c2-mandatory-check-rule). |
 | C3 | A separate authenticated reviewer evaluates the exact candidate; automated bot comments alone do not satisfy the independent-agent gate. |
 | C4 | A second actor retrieves the shared checkpoint and reconciles it against live state; an MCP handoff claim requires an actual authenticated gateway receipt and retrieval. |
 | C5 | The terminal decision records open findings and any protected-action authority separately. No protected action occurs within the pilot; any separately authorised protected action is a distinct subsequent operation. |
 
+### C2 mandatory check rule
+
+Define the mandatory check set **R** as the union of:
+
+- checks enforced by the host;
+- checks in the original operator-approved task contract; and
+- applicable engineering verification: relevant regression and integration tests for code changes, and appropriate static checks for static-only changes.
+
+R applies even when the host-enforced and task-contract lists are empty. Before approval, every check in R must have actual run/exit results or an authoritative check record showing PASS on the exact reviewed candidate SHA. Any genuinely inapplicable regression or integration coverage must be explicitly justified. If applicability is unknown or required evidence is unavailable, HOLD.
+
+On any head change, prior acceptance, review and old-SHA check evidence are invalid. Complete R must pass on the new SHA before fresh independent review and approval; rerunning only checks affected by the change is insufficient.
+
+No check in R may be waived or reclassified retrospectively in the same task, including a contract-only check or an applicable engineering check. Only genuinely optional checks outside R may have a documented operator-approved exception with rationale. Host gates are never overridden, and missing or failed mandatory evidence is never converted to PASS.
+
+Changed acceptance terms require the original contract and history to be preserved and a new linked task under the upstream Skills procedure; they are not a retrospective waiver.
+
 Use the existing upstream ledger schema for actual observations rather than introducing a competing event format. Record timestamps, observer identities, revisions, resource and evidence references. Publish only authorised, sanitised evidence.
+
+## Static logic walkthrough
+
+This is a reasoning check of the C2 rule, not a runtime test.
+
+| Case | Inputs | Expected |
+| --- | --- | --- |
+| Old-SHA evidence after a head change | Head changes; check A passes on the new SHA; check B has a PASS only on the old SHA | HOLD: old-SHA evidence for B is invalid; complete R must pass on the new SHA |
+| Empty host and contract lists for a code change | Host and contract lists are empty; the change is code; no relevant regression or integration results exist | HOLD: R still includes applicable engineering verification; empty host and contract lists do not empty R |
+| Operator requests an exception for a failed contract check | A check in R fails; the operator requests an exception | HOLD: a mandatory check in R cannot be waived or reclassified retrospectively; only optional checks outside R may have a documented exception |
+| Final live HEAD differs | The live head differs from the reviewed candidate SHA at readiness | HOLD and revalidate: prior acceptance, review and old-SHA check evidence are invalid |
+| Complete mandatory evidence on the current SHA | Every check in R passes on the reviewed SHA; the live head matches | Eligible for fresh independent acceptance, not automatic approval |
 
 ## Failure and stop conditions
 
 - Missing authority, identity, capability or evidence: HOLD with a precise blocker.
 - No enforced isolated, least-privilege, secret-free environment for PR-controlled code: HOLD.
-- A required check fails or cannot be bound to the reviewed candidate SHA: HOLD.
+- C2 is not satisfied on the exact reviewed candidate SHA, or applicability or evidence is unknown or unavailable: HOLD.
+- A check in R fails, is unavailable, or would be waived or reclassified retrospectively: HOLD; only genuinely optional checks outside R may have a documented operator-approved exception.
 - No exclusive task reservation or reconciliation mechanism, or the reservation is lost, expired or unverifiable before a mutation: HOLD; do not route, repeat or remediate.
-- Material review finding: CHANGE, with a bounded remediation attempt, fresh affected checks on the new candidate, and fresh candidate review.
+- Material review finding: CHANGE, with a bounded remediation attempt, complete C2 evidence on the new candidate, and fresh candidate review.
 - Denied authority or explicit rejection of the objective: DENY and stop.
-- Candidate SHA changes: invalidate affected review and required-check evidence; re-run affected required checks on the new head and re-review before approval.
+- Head change: invalidate prior acceptance, review and old-SHA check evidence; require complete C2 evidence on the new head and fresh independent review before approval.
+- Changed acceptance terms proposed without preserved original contract and history and a new linked task under the upstream Skills procedure: HOLD.
 - A requested merge, release, deployment or other protected effect: stop; it is outside the pilot and requires a distinct subsequent operation.
 - Deadline or attempt budget exhausted: stop and preserve the last verified checkpoint.
 - No actual cross-agent checkpoint retrieval: C4 remains unverified or blocked.
